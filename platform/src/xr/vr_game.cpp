@@ -189,6 +189,9 @@ std::atomic<int64_t> sStickTurnAt{0};
 float sTurnSpeed = 120.0f;    // top speed of the stick's turn, degrees a second (turn_speed)
 float sTiltSpeed = 60.0f;     // top speed of the stick's tilt, degrees a second (tilt_speed)
 bool sLeftHanded = false;     // the left controller points and the right hand's controls swap (left_handed)
+// How far the view is pitched up, degrees, on the giant screen and in the
+// diorama (screen_tilt, diorama_tilt; xr_app.cpp tilts the app's space).
+float sScreenTilt = 0.0f, sDioramaTilt = 0.0f;
 // The room around the giant screen instead of the dark (passthrough): the
 // eye images are see-through where nothing is drawn, over the headset's
 // passthrough layer (xr_app.cpp).
@@ -718,6 +721,7 @@ vr::Setting sSettings[] = {
     {"turn_with_camera", 0.0f, 1.0f, 0.0f, FLAG(sRigParams.turnWithCamera)},
     // 0 smooth, 1 steps, 2 off; the file also takes the words.
     {"gravity_turns", 0.0f, 2.0f, 0.0f, [] { return (float)sRigParams.gravityTurns; }, [](float x) { sRigParams.gravityTurns = (int)lroundf(x); }},
+    {"diorama_tilt", -45.0f, 90.0f, 0.0f, NUMBER(sDioramaTilt)},
     {"skip_hold", 0.0f, 10.0f, 0.0f, [] { return sSkipHold; },
      [](float x) {
          sSkipHold = x;
@@ -759,6 +763,7 @@ vr::Setting sSettings[] = {
     {"black_frame_boost", 1.0f, 2.0f, 0.0f, NUMBER(sBlackBoost)},
     {"giant_screen", 0.0f, 1.0f, 0.0f, FLAG(sGiantScreen)},
     {"screen_distance", 1.0f, 20.0f, 0.0f, NUMBER(sScreenDistance)},
+    {"screen_tilt", -45.0f, 90.0f, 0.0f, NUMBER(sScreenTilt)},
     {"passthrough", 0.0f, 1.0f, 0.0f, FLAG(sPassthrough)},
     {"stereo_screen", 0.0f, 1.0f, 0.0f, FLAG(sStereoScreen)},
     {"stereo_depth", 0.25f, 3.0f, 0.0f, NUMBER(sStereoDepth)},
@@ -904,6 +909,7 @@ bool invertCamera() { return sInvertCamera; }
 // flick of the wrist, not a swing of the arm (2.5 m/s was too hard to reach).
 constexpr float kShakeSpeed = 1.5f;
 float spinShakeSpeed() { return sShakeSpin ? kShakeSpeed * sSpinShakeStrength : 0.0f; }
+float viewTilt() { return sGiantScreen ? sScreenTilt : sDioramaTilt; }
 bool passthroughWanted() { return sPassthrough && sGiantScreen; }
 float passthroughShown() { return sPassAmount; }
 bool passthroughAvailable() { return sPassAvailable; }

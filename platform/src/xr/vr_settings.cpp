@@ -1,8 +1,9 @@
 // The VR settings panel: a small panel beside the game's pause menu, drawn by
 // the VR layer and worked with the pointer (aim the right controller, press
 // A or the trigger).  It holds the settings of petari_vr.ini, on four tabs:
-// the giant screen (its distance, the room around it, its stereoscopic 3D),
-// the diorama (where Mario stands, how the world follows him), the picture
+// the giant screen (its distance and tilt, the room around it, its
+// stereoscopic 3D), the diorama (where Mario stands, the view's tilt, how
+// the world follows him), the picture
 // (SpaceWarp, Super Resolution, sharpening, the render resolution, the
 // display's refresh rate) and the game (its language, the camera's turns,
 // skipping cutscenes).  A change applies at once (the paused scene behind
@@ -97,6 +98,10 @@ void hintPassthrough(char* out, size_t size) {
 }
 void hintStereo(char* out, size_t size) { hintScreenOnly(out, size, "A picture for each eye"); }
 void hintDiorama(char* out, size_t size) { snprintf(out, size, "%s", giantOn() ? "Used while the giant screen is off" : "How far away Mario stands"); }
+void hintScreenTilt(char* out, size_t size) { hintScreenOnly(out, size, "Lift it all to look up or lie back"); }
+void hintDioramaTilt(char* out, size_t size) {
+    snprintf(out, size, "%s", giantOn() ? "Used while the giant screen is off" : "Lift it all to look ahead, not down");
+}
 void hintScale(char* out, size_t size) {
     if (giantOn()) {
         snprintf(out, size, "The screen's picture is at %.2f now", roundf(vr::screenPictureScale() * 100.0f) / 100.0f);
@@ -158,6 +163,14 @@ void skipText(float value, char* out, size_t size) {
 }
 
 void percentText(float value, char* out, size_t size) { snprintf(out, size, "%.0f %%", value * 100.0f); }
+
+void tiltText(float value, char* out, size_t size) {
+    if (fabsf(value) < 0.5f) {
+        snprintf(out, size, "Off");
+    } else {
+        snprintf(out, size, "%.0f deg", value);
+    }
+}
 bool smoothGravityOn() {
     const vr::Setting* s = vr::findSetting("gravity_turns");
     return !s || s->get() < 0.5f;
@@ -195,6 +208,7 @@ void hintShake(char* out, size_t size) {
 constexpr Item kDioramaItems[] = {
     {"diorama_distance", "Distance", nullptr, kSlider, 0.6f, 4.0f, 0.1f, "%.1f m", nullptr, hintDiorama},
     {"diorama_height", "Height", "How far below your eyes Mario stands", kStepper, 0.0f, 1.6f, 0.05f, "%.2f m"},
+    {"diorama_tilt", "View tilt", nullptr, kStepper, -20.0f, 90.0f, 5.0f, nullptr, nullptr, hintDioramaTilt, nullptr, tiltText},
     {"diorama_scale", "World size", "1.0 is the usual size", kStepper, 0.5f, 3.0f, 0.1f, "%.1f"},
     {"follow_smoothing", "Follow smoothing", "How gently the world follows Mario", kStepper, 0.0f, 0.5f, 0.02f, "%.2f s"},
     {"cutaway", "See through scenery", "Fade what hides Mario from you", kSwitch},
@@ -204,6 +218,7 @@ constexpr Item kDioramaItems[] = {
 constexpr Item kScreenItems[] = {
     {"giant_screen", "Giant screen", "Play on a big screen, no diorama", kSwitch},
     {"screen_distance", "Screen distance", "How far away the giant screen is", kSlider, 2.5f, 10.0f, 0.5f, "%.1f m", giantOn},
+    {"screen_tilt", "View tilt", nullptr, kStepper, -20.0f, 90.0f, 5.0f, nullptr, giantOn, hintScreenTilt, nullptr, tiltText},
 #ifdef __ANDROID__
     {"passthrough", "Passthrough", nullptr, kSwitch, 0, 0, 0, nullptr, passthroughUsable, hintPassthrough},
 #endif
