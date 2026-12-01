@@ -18,7 +18,7 @@ GalaxyQuest draws with OpenGL ES and runs on the Quest's own runtime. On the Fra
 - A Linux Arm64 build: a launcher, an OpenXR session in SteamVR, SDL2 sound and plain folders for the game files, saves and settings.
 - A Vulkan renderer beside the OpenGL ES one. It replays the game's recorded frames with Vulkan directly, with the shaders compiled to SPIR-V at run time and cached.
 - Frame pacing written for SteamVR. Each refresh locates the head once, renders both eyes from that pose and hands them over only after the GPU has finished them. If the GPU cannot keep up, it drops to new eyes every second refresh and returns on its own.
-- A control layout for the Frame controllers, smooth turning with a speed slider, Star Bits shot faster with a slider, shake to spin set for the Frame controllers, and haptics on both controllers.
+- A control layout for the Frame controllers, smooth turning with a speed slider, Star Bits shot faster (a setting from 1x to 5x), shake to spin set for the Frame controllers, and haptics on both controllers.
 - The game's in-engine cutscenes shown in the diorama, following their camera; the videos stay on the flat screen. A Cutscenes tab chooses this by kind.
 - A comfort vignette measured in viewing angle, with its strength set for slow and fast movement.
 - The VR settings panel reorganised into six tabs, with the switches that do nothing on the Frame hidden.

@@ -306,6 +306,15 @@ it (`GameScene.cpp`), so a scene the words miss counts as *Other scenes*.
   (60°, 15 to 120): the top speed of the stick's turn and tilt with
   *Smooth turning*, at full deflection. The turn speed is also the game
   camera's on the giant screen.
+- **Snap turn angle** (45° by default, 15 to 90 in steps of 15;
+  `snap_turn_angle`): the step of a flick of the right stick in the diorama
+  while *Smooth turning* is off. Dimmed while it is on.
+- **Invert camera** (on by default): pushing the right stick to the right
+  turns the view to the right, in the diorama and on the giant screen (the
+  camera itself goes round Mario to the left). Off, the stick moves the
+  camera the way you push it, as the Wii's D-pad did. It only swaps the
+  camera's turns: the D-pad's left and right still turn pages the usual
+  way.
 - **Star Bit speed** (3.00 x by default, 1.00 to 5.00 in steps of 0.25;
   `star_bit_speed`): how fast a Star Bit shot with the right trigger flies.
   1.00 is the game's own speed and 2.00 twice as fast: the shot takes half
@@ -313,12 +322,6 @@ it (`GameScene.cpp`), so a scene the words miss counts as *Other scenes*.
   not sped up beyond what the game's once-a-frame hit test can follow
   (about 100 units a frame), so a far target is hit at a lower factor than
   a near one.
-- **Invert camera** (on by default): pushing the right stick to the right
-  turns the view to the right, in the diorama and on the giant screen (the
-  camera itself goes round Mario to the left). Off, the stick moves the
-  camera the way you push it, as the Wii's D-pad did. It only swaps the
-  camera's turns: the D-pad's left and right still turn pages the usual
-  way.
 - **Left-handed** (off by default): see above.
 - **Shake to spin** (on by default; `shake_spin`): a flick of either
   controller spins, as a shake of the Wii Remote did. The left controller
@@ -343,9 +346,6 @@ it (`GameScene.cpp`), so a scene the words miss counts as *Other scenes*.
 - **Turn smoothing**: how gently the world turns with his gravity (Smooth),
   and the game camera's facing in a transit: 0.35 s by default (dimmed
   unless *Planet turns* is Smooth).
-- **Snap turn angle** (45° by default, 15 to 90 in steps of 15;
-  `snap_turn_angle`): the step of a flick of the right stick in the diorama
-  while *Smooth turning* is off. Dimmed while it is on.
 - **Comfort vignette** (on by default): the edges of the view darken a
   little at once whenever the view moves smoothly, and more the faster it
   moves: the right stick's turn and tilt, the left grip and D-pad's height
@@ -390,6 +390,14 @@ it (`GameScene.cpp`), so a scene the words miss counts as *Other scenes*.
   screen's picture is drawn at its full size (2048x1152) while the GPU
   keeps up, and smaller when it does not (the stereoscopic 3D takes GPU
   time), down to three quarters of the lowest resolution.
+- **Wider view** (Steam Frame, off by default, up to +20% in steps of 5;
+  `view_margin`) draws the diorama a little wider than the display shows.
+  The headset turns each picture to where your head is by the time it is
+  shown: while the eyes are drawn on every refresh that edge stays out of
+  sight, but when the GPU falls back to every second refresh, a quick turn
+  of the head can bring the picture's edge into view as a black band on the
+  side you turn to. With a wider view there is picture there instead. It
+  costs as much resolution as it adds view (the same pixels cover more).
 - **Sharpening** (off by default) sharpens the world with AMD's
   contrast adaptive sharpening as the app puts it into the eye images (and
   scales it up there when Super Resolution is off). **Sharpening strength** goes
@@ -412,14 +420,6 @@ it (`GameScene.cpp`), so a scene the words miss counts as *Other scenes*.
   brightened 1.5 times to make up for the black refreshes
   (`black_frame_boost` in `petari_vr.ini`, 1.0 to 2.0); bright colours ease
   into white instead of clipping.
-- **Wider view** (Steam Frame, off by default, up to +20% in steps of 5;
-  `view_margin`) draws the diorama a little wider than the display shows.
-  The headset turns each picture to where your head is by the time it is
-  shown: while the eyes are drawn on every refresh that edge stays out of
-  sight, but when the GPU falls back to every second refresh, a quick turn
-  of the head can bring the picture's edge into view as a black band on the
-  side you turn to. With a wider view there is picture there instead. It
-  costs as much resolution as it adds view (the same pixels cover more).
 - **Language**: the language of the game's texts, among those your disc
   has: English, French, German, Spanish and Italian on the European disc,
   English, French and Spanish on the American one. English by default. The

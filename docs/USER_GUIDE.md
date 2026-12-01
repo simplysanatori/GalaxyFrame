@@ -7,7 +7,7 @@ The full detail for playing GalaxyFrame on the Steam Frame. The short version is
 - Plays Super Mario Galaxy as a diorama in front of you, or on a giant virtual screen.
 - Renders both eyes on every refresh of the 120 Hz display, from your current head position, at 0.9 of SteamVR's recommended resolution.
 - Uses the Steam Frame controllers through SteamVR's own controller profile, with rumble.
-- Turns the diorama smoothly with the stick, and shoots Star Bits faster, with a slider for each.
+- Turns the diorama smoothly with the stick, and shoots Star Bits faster, with a setting for each.
 - Spins when you flick a controller, like a Wii Remote.
 - Keeps the game's own cutscenes in the diorama, following their camera, with a switch per kind.
 - Darkens the edges of the view while it moves, to help with motion sickness.
