@@ -96,6 +96,11 @@ laser never counts as a shake.
   away until he is in view again.
 - Choosing a galaxy in the observatory domes, and the first-person view,
   happen on the virtual screen.
+- So does aiming a cannon: once Mario is inside, the screen shows the
+  cannon's view. Point at the screen to move the sight (near the edges the
+  view turns), press **A** to fire, or the right trigger to climb back out.
+  The flight after the shot follows *Diorama in flights* (in the diorama by
+  default).
 
 ## Skipping cutscenes and dialogues
 

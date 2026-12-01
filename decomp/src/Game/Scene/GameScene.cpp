@@ -680,6 +680,9 @@ bool GameScene::isPlayMovie() const {
 // change there rebuilds it all.
 extern "C" int port_vr_diorama_transitions(void);
 extern "C" int port_vr_cutscene_diorama(int type);
+// 1 while the transit in progress goes on the screen whatever
+// diorama_transitions says (a cannon's aim, MarioLauncher.cpp).
+extern "C" int port_vr_transit_shown_on_screen(void);
 // The camera hint "a transit, arrival or cutscene kept in the diorama".  It
 // continues the PORT_GX_CAMERA_* list in port/compat.h (1, 2, 4, 8, 16, 32
 // are taken) and must equal kCameraTransit in platform/src/xr/vr_rig.h.
@@ -906,7 +909,7 @@ void GameScene::draw3D() const {
         bool keep = true, scripted = false;
         if (transit || arriving) {
             scripted = true;
-            keep = port_vr_diorama_transitions() != 0;
+            keep = port_vr_diorama_transitions() != 0 && !(transit && port_vr_transit_shown_on_screen());
         } else if (demo) {
             cutsceneKind = classifyDemo(DemoFunction::getDemoDirector()->getCurrentDemoName());
             scripted = true;

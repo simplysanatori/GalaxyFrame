@@ -567,14 +567,24 @@ extern "C" void port_vr_system_window(int which) {
 
 namespace {
 std::atomic<const void*> sTransitHost{nullptr};
+// The transit in progress is shown on the screen whatever
+// diorama_transitions says: a cannon while it is aimed (MarioLauncher.cpp),
+// through the cannon's own view, by pointing at the screen.
+std::atomic<bool> sTransitOnScreen{false};
 }  // namespace
 
-extern "C" void port_vr_transit_begin(const void* host) { sTransitHost.store(host); }
+extern "C" void port_vr_transit_begin(const void* host) {
+    sTransitHost.store(host);
+    sTransitOnScreen.store(false);
+}
 
 extern "C" void port_vr_transit_end(const void* host) {
     const void* expected = host;
-    sTransitHost.compare_exchange_strong(expected, nullptr);
+    if (sTransitHost.compare_exchange_strong(expected, nullptr)) sTransitOnScreen.store(false);
 }
+
+extern "C" void port_vr_transit_on_screen(int on) { sTransitOnScreen.store(on != 0); }
+extern "C" int port_vr_transit_shown_on_screen(void) { return sTransitHost.load() && sTransitOnScreen.load() ? 1 : 0; }
 
 extern "C" const void* port_vr_transit_host(void) { return sTransitHost.load(); }
 

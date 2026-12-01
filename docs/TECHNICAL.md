@@ -382,6 +382,15 @@ In the diorama:
   turned with the gravity of each planet on the way, and for a pipe the
   camera pulls back to show the whole planet, which put the viewer inside
   it.
+- Cannons (`MarioLauncher`) report themselves the same way, from the moment
+  the sight appears until Mario lands or climbs back out. The shot goes
+  along the game camera's ray through the cursor, and that camera sits in
+  the cannon's mouth: in the diorama the player saw the cannon from outside
+  with the sight on the HUD panel, and could not tell where it aimed.
+  GalaxyFrame keeps flights in the diorama (`diorama_transitions`), so the
+  cannon also marks its aim as shown on the screen
+  (`port_vr_transit_on_screen`) until the shot; the flight then follows
+  that setting like a launch star's.
 - Screen wipes (fades, and the ring that closes on Mario) cover the whole
   view instead of the HUD panel.  On the virtual screen and the giant
   screen the game draws the wipe into the picture, so the view around the

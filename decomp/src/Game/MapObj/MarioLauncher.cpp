@@ -27,6 +27,13 @@
 #include "Game/Util/StarPointerUtil.hpp"
 #include "Game/Util/TriangleFilter.hpp"
 
+#ifdef TARGET_PC
+// The cannon's aim view on the screen even with diorama_transitions on
+// (vr_game.cpp; declared here, not in port/compat.h, which every file
+// includes).
+extern "C" void port_vr_transit_on_screen(int on);
+#endif
+
 void MarioLauncher_FORCE_MATCH_SDATA2() {
     (void)0.0f;
     (void)-1.0f;
@@ -473,6 +480,17 @@ bool MarioLauncher::doAim() {
     }
 
     MR::startStarPointerModeMarioLauncher(this);
+#ifdef TARGET_PC
+    // The cannon is aimed through its own view, by pointing at the screen:
+    // the VR layer shows that view on its screen from here until Mario
+    // lands or climbs back out.  In the diorama the player saw the cannon
+    // from outside and the sight on the HUD, with no way to tell where the
+    // shot would go.  The view goes on the screen whatever
+    // diorama_transitions says (that setting keeps flights in the diorama);
+    // the flight after the shot follows it again (doEject).
+    port_vr_transit_begin(this);
+    port_vr_transit_on_screen(1);
+#endif
     setNerve(GET_NERVE(MarioLauncher, MarioLauncherNrvAim));
 
     return true;
@@ -494,6 +512,9 @@ bool MarioLauncher::doReject() {
     MR::endLauncherCamera();
     MR::resetCameraMan();
     MR::endStarPointerMode(this);
+#ifdef TARGET_PC
+    port_vr_transit_end(this);
+#endif
     MR::invalidateHitSensor(this, "Shell");
     mLayout->kill();
 
@@ -542,6 +563,11 @@ bool MarioLauncher::doEject() {
     MR::endStarPointerMode(this);
     MR::endLauncherCamera();
     MR::startLauncherFlightCamera(60);
+#ifdef TARGET_PC
+    // Aimed: the flight is a transit like a launch star's, in the diorama or
+    // on the screen as diorama_transitions says.
+    port_vr_transit_on_screen(0);
+#endif
 
     return true;
 }
@@ -624,6 +650,9 @@ bool MarioLauncher::doLanding(s32 msg) {
     MR::invalidateHitSensor(this, "Shell");
     MR::deleteEffect(this, "LocusSmoke");
     MR::deleteEffect(this, "Gravity");
+#ifdef TARGET_PC
+    port_vr_transit_end(this);
+#endif
 
     if (!MR::isBindedGround(mShell)) {
         MR::startBckPlayer("WallHit", ::sInterpolateTest1);
