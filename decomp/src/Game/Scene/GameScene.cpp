@@ -61,6 +61,13 @@
 #include "Game/Util/SystemUtil.hpp"
 #include <JSystem/J3DGraphBase/J3DSys.hpp>
 
+#ifdef TARGET_PC
+// Forgets the EFB copies the game asked to keep (the map board's,
+// GalaxyMapController.cpp) as the scene ends (gx_recorder.cpp).  Declared
+// here, not in port/compat.h, which every file includes.
+extern "C" void port_gx_release_kept_efb_copies(void);
+#endif
+
 namespace {
     CometRetryButton* getCometRetryButton() {
         return MR::getSceneObj< CometRetryButton >(SceneObj_CometRetryButton);
@@ -91,6 +98,9 @@ GameScene::~GameScene() {
     MR::destroySceneMessage();
     NPCFunction::deleteNPCData();
     MR::onStarPointerSceneOut();
+#ifdef TARGET_PC
+    port_gx_release_kept_efb_copies();  // the map board's copy (GalaxyMapController) goes with the scene
+#endif
 }
 
 void GameScene::init() {

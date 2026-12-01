@@ -210,7 +210,7 @@ static void dumpFrame(const gpu::Frame& f, const char* dir) {
             c += 2;
             break;
         case CMD_TEX_EFB:
-            port_log("dump:   tex unit %u <- efb copy %u (%ux%u at %08x)", c[0], c[1], c[2], c[3], c[4]);
+            port_log("dump:   tex unit %u <- efb copy %u (%ux%u at %08x%s)", c[0] & 0xFF, c[1], c[2], c[3], c[4], (c[0] & 0x100) ? ", kept" : "");
             c += 5;
             break;
         case CMD_EFB_COPY:

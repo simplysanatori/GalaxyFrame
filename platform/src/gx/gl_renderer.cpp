@@ -215,6 +215,7 @@ struct GlImpl {
     void doCopy(const Item& it, Target& src, GlesRenderer& r, bool vr);
     CopyTex& copyTex(u64 key, int w, int h);
     void evictCopies();
+    std::unordered_map<u64, CopyTex>::iterator findCopy(u32 ref);
     bool snapshotTaken = false;    // the last execute() filled eye->depthSnapshot
     int hudDraws = 0;              // draws the last execute() sent to the HUD target
     bool dumpingCopies = false;    // PETARI_COPYDUMP, this replay
@@ -596,10 +597,26 @@ CopyTex& GlImpl::copyTex(u64 key, int w, int h) {
     return c;
 }
 
+// The copy texture a draw samples (a texture reference with 0x80000000).
+// A copy the game asks to keep (port_gx_keep_efb_copy, the Comet
+// Observatory's map board) is made once, as a scene loads, in a frame only
+// the flat view may replay: the eyes take that one.
+std::unordered_map<u64, CopyTex>::iterator GlImpl::findCopy(u32 ref) {
+    u32 addr = copyRefAddr(ref);
+    auto it = copies.find(copyKey(copySlot, addr));
+    for (u32 slot = 0; (ref & kKeptCopyBit) && slot < 3 && it == copies.end(); slot++) {
+        it = copies.find(copyKey(slot, addr));
+    }
+    return it;
+}
+
 // Copy targets of addresses (or views) no longer copied to (kCopyKeepFrames).
+// Copies the game asks to keep stay until it releases them, as the console's
+// memory would hold them: out of view the map board isn't drawn, and after
+// two seconds it came back black.
 void GlImpl::evictCopies() {
     for (auto it = copies.begin(); it != copies.end();) {
-        if (it->first != kXfbCopyKey && it->second.frame + kCopyKeepFrames < cur->number) {
+        if (it->first != kXfbCopyKey && it->second.frame + kCopyKeepFrames < cur->number && !isKeptEfbCopy((u32)it->first << 5)) {
             glDeleteTextures(1, &it->second.tex);
             glDeleteFramebuffers(1, &it->second.fbo);
             it = copies.erase(it);
@@ -1101,7 +1118,7 @@ void GlImpl::execute(Target& efb, const EyeView* eye, Target* hud, HudMode hudMo
                 continue;
             }
             if (tr & 0x80000000u) {
-                auto cit = copies.find(copyKey(copySlot, (tr & 0x7FFFFFFF) << 5));
+                auto cit = findCopy(tr);
                 bindTexture(u, cit != copies.end() ? cit->second.tex : 0, sampler(it.texMode0[u], it.texMode1[u], 1));
             } else if (tr < textures.size()) {
                 bindTexture(u, textures[tr]->gpuTex, sampler(it.texMode0[u], it.texMode1[u], textures[tr]->levels));

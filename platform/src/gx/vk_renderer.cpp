@@ -602,6 +602,7 @@ struct VkImpl {
     CopyTex& copyTex(u64 key, int w, int h);
     void setSwizzle(CopyTex& c, int mode);
     void evictCopies();
+    std::unordered_map<u64, CopyTex>::iterator findCopy(u32 ref);
     u32 allocEye(const EyeBlock& eb);
     void execute(Target& efb, const EyeView* eye, Target* hud, HudMode hudMode, VulkanRenderer& r);
     int deadDraws(const VkPrepared& P, HudMode hudMode, bool tagPlayer, bool noCopies);
@@ -846,10 +847,28 @@ void VkImpl::setSwizzle(CopyTex& c, int mode) {
     c.swizzledMode = mode;
 }
 
+// The copy texture a draw samples (a texture reference with 0x80000000).
+// A copy the game asks to keep (port_gx_keep_efb_copy, the Comet
+// Observatory's map board) is made once, as a scene loads, in a frame only
+// the flat view may replay: the eyes take that one, as GlImpl::findCopy.
+// Every copy ends its pass ready to be sampled, so one from another slot
+// binds like one of this render's.
+std::unordered_map<u64, CopyTex>::iterator VkImpl::findCopy(u32 ref) {
+    u32 addr = copyRefAddr(ref);
+    auto it = copies.find(copyKey(copySlot, addr));
+    for (u32 slot = 0; (ref & kKeptCopyBit) && slot < 3 && it == copies.end(); slot++) {
+        it = copies.find(copyKey(slot, addr));
+    }
+    return it;
+}
+
 // Copy targets of addresses (or views) no longer copied to (kCopyKeepFrames).
+// Copies the game asks to keep stay until it releases them (as
+// GlImpl::evictCopies): out of view the map board isn't drawn, and after two
+// seconds it came back black.
 void VkImpl::evictCopies() {
     for (auto it = copies.begin(); it != copies.end();) {
-        if (it->first != kXfbCopyKey && it->second.frame + kCopyKeepFrames < cur->number) {
+        if (it->first != kXfbCopyKey && it->second.frame + kCopyKeepFrames < cur->number && !isKeptEfbCopy((u32)it->first << 5)) {
             destroyImageLater(it->second.handle);
             setSwizzle(it->second, -1);
             it = copies.erase(it);
@@ -1991,7 +2010,7 @@ void VkImpl::execute(Target& efb, const EyeView* eye, Target* hud, HudMode hudMo
                     s = m.samp;
                 } else {
                     if (tr & 0x80000000u) {
-                        auto cit = copies.find(copyKey(copySlot, (tr & 0x7FFFFFFF) << 5));
+                        auto cit = findCopy(tr);
                         if (cit != copies.end() && cit->second.handle) v = cit->second.swizzled ? cit->second.swizzled : sImages[cit->second.handle].view;
                         s = sampler(it.texMode0[u], it.texMode1[u], 1);
                     } else if (tr < textures.size()) {
@@ -2128,7 +2147,7 @@ void VkImpl::execute(Target& efb, const EyeView* eye, Target* hud, HudMode hudMo
                 if (d.type == IT_COPY && j > i && nextCopy < 0 && !((d.copy[9] >> 14) & 1) && (((d.copy[3] & 0xFFFFFF) << 5) == addr)) nextCopy = (int)j;
                 if (d.type != IT_DRAW) continue;
                 bool uses = false;
-                for (int u = 0; u < 8; u++) uses |= (d.texMask & (1u << u)) && d.tex[u] == ref;
+                for (int u = 0; u < 8; u++) uses |= (d.texMask & (1u << u)) && (d.tex[u] & ~kKeptCopyBit) == ref;
                 if (!uses) continue;
                 if (j < i) before++;
                 else if (nextCopy < 0 || (int)j < nextCopy) after++, afterVr += d.useVr;

@@ -22,6 +22,13 @@
 #include <JSystem/JUtility/JUTVideo.hpp>
 #include <nw4r/lyt/drawInfo.h>
 
+#ifdef TARGET_PC
+// Keeps the EFB copy made to `dst` until the scene ends, where the recorder
+// forgets other copies a few frames after they were made (gx_recorder.cpp).
+// Declared here, not in port/compat.h, which every file includes.
+extern "C" void port_gx_keep_efb_copy(const void* dst);
+#endif
+
 namespace {
     static const s32 sDisplayKeepFrame = 30;
     static const s32 sMapFadeinoutFrame = 12;
@@ -104,6 +111,9 @@ void GalaxyMapController::init(const JMapInfoIter& rIter) {
         _38 = new JUTTexture(getFbWidth() / 2, MR::getScreenHeight() / 2, GX_TF_RGB565);
     }
 
+#ifdef TARGET_PC
+    port_gx_keep_efb_copy(_38->mImage);  // shown on the Comet Observatory's map board; released with the scene
+#endif
     if (MR::startFunctionAsyncExecuteOnMainThread(MR::Functor(this, &GalaxyMapController::capture), "GalaxyMapController::capture")) {
         MR::waitForEndFunctionAsyncExecute("GalaxyMapController::capture");
     }

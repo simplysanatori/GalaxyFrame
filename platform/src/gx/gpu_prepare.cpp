@@ -546,7 +546,10 @@ void Builder::build(std::shared_ptr<const Frame> frame, Prepared& out) {
             c += 2;
             break;
         case CMD_TEX_EFB:
-            boundTex[c[0] & 7] = 0x80000000u | (c[4] >> 5);  // the copy's address
+            // The copy's address, and whether it is a kept copy (CMD_TEX_EFB,
+            // port_gx_keep_efb_copy): the renderers then look for it in every
+            // copy slot and never evict it.
+            boundTex[c[0] & 7] = 0x80000000u | ((c[0] & 0x100) ? kKeptCopyBit : 0u) | (c[4] >> 5);
             c += 5;
             break;
         case CMD_MARKER: {

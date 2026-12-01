@@ -94,6 +94,11 @@ struct Item {
 // copy (flat view only) has a key of its own.
 inline u64 copyKey(u32 slot, u32 addr) { return ((u64)slot << 32) | (addr >> 5); }
 const u64 kXfbCopyKey = ~0ull;
+// A draw's texture reference to an EFB copy: 0x80000000 | address >> 5
+// (24 bits), with this bit for a copy the game asked to keep
+// (port_gx_keep_efb_copy, the Comet Observatory's map board).
+const u32 kKeptCopyBit = 0x40000000u;
+inline u32 copyRefAddr(u32 ref) { return (ref & 0x00FFFFFFu) << 5; }
 // The render slot of a replay: 0 flat view, 1 left eye, 2 right eye.
 inline u32 copySlotFor(const EyeView* eye) { return eye ? 1 + (eye->index & 1) : 0; }
 // Copies of addresses (or views) not copied to for this many frames are
