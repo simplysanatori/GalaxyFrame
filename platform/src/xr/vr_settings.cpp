@@ -86,6 +86,7 @@ bool stereoOn() { return setting("stereo_screen"); }
 bool passthroughUsable() { return vr::passthroughAvailable(); }
 bool sharpenOn() { return setting("sharpening"); }
 bool smoothOn() { return setting("smooth_turn"); }
+bool snapOn() { return !setting("smooth_turn"); }
 bool severalLanguages() { return port_language_count() > 1; }
 
 void hintScreenOnly(char* out, size_t size, const char* hint) { snprintf(out, size, "%s", giantOn() ? hint : "Only on the giant screen"); }
@@ -246,7 +247,7 @@ constexpr Item kCutsceneItems[] = {
     {"skip_hold", "Hold A to skip", "Cutscenes and dialogues", kStepper, 0.0f, 3.0f, 0.25f, nullptr, nullptr, nullptr, nullptr, skipText},
 };
 constexpr Item kControlItems[] = {
-    {"smooth_turn", "Smooth turning", "The stick turns the diorama smoothly", kSwitch},
+    {"smooth_turn", "Smooth turning", "The right stick turns the view steadily", kSwitch},
     {"turn_speed", "Turn speed", "Top speed of the stick's turn", kSlider, 30.0f, 240.0f, 10.0f, "%.0f deg/s", smoothOn},
     {"tilt_speed", "Tilt speed", "Top speed of the stick's tilt", kSlider, 15.0f, 120.0f, 5.0f, "%.0f deg/s", smoothOn},
     {"invert_camera", "Invert camera", nullptr, kSwitch, 0, 0, 0, nullptr, nullptr, hintInvert},
@@ -259,6 +260,7 @@ constexpr Item kControlItems[] = {
 constexpr Item kComfortItems[] = {
     {"gravity_turns", "Planet turns", nullptr, kStepper, 0, 0, 0, nullptr, nullptr, hintGravity, gravityOptions, gravityText, nullptr, nullptr, gravityFile},
     {"turn_smoothing", "Turn smoothing", "How gently the world turns with Mario", kStepper, 0.0f, 1.5f, 0.05f, "%.2f s", smoothGravityOn},
+    {"snap_turn_angle", "Snap turn angle", "Diorama: a flick with Smooth turning off", kStepper, 15.0f, 90.0f, 15.0f, "%.0f deg", snapOn},
     {"comfort_vignette", "Comfort vignette", "Darker edges whenever the view moves", kSwitch},
     {"vignette_slow", "Vignette at slow movement", "How dark the edges get at the slowest turn", kSlider, 0.0f, 1.0f, 0.05f, nullptr, comfortOn, nullptr, nullptr,
      percentText},

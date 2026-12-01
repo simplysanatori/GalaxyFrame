@@ -7,6 +7,18 @@ class CameraDirector;
 class CameraMan;
 class CameraTargetObj;
 
+#ifdef TARGET_PC
+// Smooth turning of the game camera (the smooth_turn setting where the
+// diorama does not turn itself; platform/src/input/wpad.cpp): on (1) while
+// the right stick turns the game camera smoothly, and this game frame's
+// turn, radians, positive the way the D-pad's "round right" goes
+// (invert_camera applied).  Declared here, not in port/compat.h, which every
+// file includes; the camera files that use them include this header.
+extern "C" int port_input_camera_turn_on(void);
+extern "C" float port_input_camera_turn(void);
+extern "C" uint64_t port_gx_recording_frame(void);
+#endif
+
 namespace CameraLocalUtil {
     const TVec3f& getWatchPos(const CameraMan*);
     const TVec3f& getPos(const CameraMan*);
@@ -71,4 +83,11 @@ namespace CameraLocalUtil {
     void arrangeDistanceByFovy(Camera*, TVec3f, f32);
     void arrangeDistanceByPushAndPull(Camera*, f32, f32);
     void calcSafePose(CameraMan*, Camera*);
+#ifdef TARGET_PC
+    // The smooth_turn setting off the diorama: this frame's turn for a
+    // camera that turns smoothly (radians, positive the way "round right"
+    // goes; 0 when there is none).  Calling it tells the D-pad's round
+    // triggers that this camera takes the stick smoothly.
+    f32 portSmoothRound();
+#endif
 };  // namespace CameraLocalUtil

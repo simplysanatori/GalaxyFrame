@@ -114,7 +114,10 @@ void init();
 //                     the screen 4.5 m away
 //   game_path         the folder of the game's files chosen on the setup
 //                     screen (empty: the app's own folder, files/game)
-//   turn_speed        the stick's top turn speed, degrees a second (120)
+//   turn_speed        the stick's top turn speed, degrees a second (120),
+//                     for the diorama and, off it, the game camera
+//   snap_turn_angle   a snap turn's step while smooth_turn is off, degrees,
+//                     10 .. 90 (45)
 //   tilt_speed        the stick's top tilt speed, degrees a second (60)
 //   star_bit_speed    how fast a shot Star Bit flies, 1 to 3 (2; 1 is the
 //                     game's speed)
@@ -140,8 +143,11 @@ void init();
 //                     swings round Mario (0: the world keeps its facing; the
 //                     right stick turns it, see smooth_turn)
 //   smooth_turn       1 (default) turns the diorama smoothly round Mario
-//                     with the right stick (up to 120 deg/s, no blink); 0
-//                     turns it in 45 degree steps behind a blink
+//                     with the right stick (up to 120 deg/s, no blink), and
+//                     elsewhere (the giant screen, turn_with_camera) the game
+//                     camera where the level lets it turn; 0 turns the
+//                     diorama in snap_turn_angle steps behind a blink and the
+//                     game camera with the stick's flicks
 //   sharpening        1 to sharpen (and scale) the diorama with AMD
 //                     FidelityFX CAS as it is composited; 0 (default) off
 //   sharpening_strength  CAS strength, 0 .. 1 (default 0.5)
@@ -213,7 +219,8 @@ void setPassthroughAvailable(bool available);
 bool spaceWarp();
 // Meta Quest Super Resolution on the eye images (super_resolution setting).
 bool superResolution();
-// A snap turn of the diorama: its view goes a step (45 deg) round Mario to
+// A snap turn of the diorama: its view goes a step (snap_turn_angle, 45
+// deg by default) round Mario to
 // the right (dir > 0) or the left, behind a blink.  Returns false (the
 // press is the game's D-pad then) unless the diorama is shown with its own
 // yaw (not turn_with_camera).
@@ -236,6 +243,11 @@ bool dioramaShown();
 // x turns the diorama (invert_camera honoured, turn_speed at the stop), y
 // tilts it (positive: seen from higher, tilt_speed at the stop).
 void smoothTurn(float x, float y);
+// Every input update: the right stick (-1..1 each, right and up positive).
+// With smooth_turn on and the diorama not turning itself (smoothTurning
+// false) x turns the game camera smoothly (port_input_set_camera_turn);
+// otherwise the game camera takes no smooth turn.
+void cameraTurn(float x, float y);
 // The left D-pad with the left grip held (in the diorama, smooth_turn or not):
 // y raises or lowers the diorama (diorama_height), x makes it smaller or bigger
 // (diorama_scale); saved to the file a moment after the last change.  Call

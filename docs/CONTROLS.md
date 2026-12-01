@@ -18,7 +18,7 @@ controllers are mapped onto them like this. The mapping lives in
 | Left grip | C | Put the camera behind Mario |
 | Menu (left) | + | Pause menu (one press) |
 | X | − | Pause menu (one press) |
-| Right stick left / right | D-pad left / right | In the diorama: turn it smoothly round Mario, faster the further you push (a dead zone of 15%, then up to 120° a second, with the edges of the view darkened while it turns); with *Smooth turning* off, a step (45°) at a time behind a short blink. On the giant screen: turn the game camera around Mario in steps, where the level allows it. Pushing the stick right turns the view to the right; with *Invert camera* off (see the VR settings) it moves the camera to the right instead, as the Wii's D-pad did |
+| Right stick left / right | D-pad left / right | In the diorama: turn it smoothly round Mario, faster the further you push (a dead zone of 15%, then up to 120° a second, with the edges of the view darkened while it turns); with *Smooth turning* off, a step (45°, see *Snap turn angle*) at a time behind a short blink. On the giant screen: turn the game camera around Mario steadily, on the same curve, where the level allows it; with *Smooth turning* off, in steps. Pushing the stick right turns the view to the right; with *Invert camera* off (see the VR settings) it moves the camera to the right instead, as the Wii's D-pad did |
 | Right stick up / down | D-pad up / down, with *Smooth turning* off and in a menu's lists | With *Smooth turning* on, in the diorama: tilt the view round Mario, up to see him from higher (a dead zone of 15%, then up to 60° a second; the same curve as the turn; the tilt is kept within -60° and +60°, never past straight down) |
 | Right stick click | None | In the diorama: level the tilt (back to the usual height over half a second); with *Planet turns* Steps or Off, also level the world to Mario's up behind a blink |
 
@@ -185,8 +185,8 @@ left out (*Passthrough*, *Smooth motion*, *Super resolution*, *Refresh rate*,
 - **Turn with the camera** (off by default): the world turns with the game
   camera as it swings round Mario, as early versions did; off, the world
   keeps its facing and the right stick turns it (see *Smooth turning*).
-  With this on the stick turns the game camera, as on the giant screen,
-  and *Smooth turning* has no effect.
+  With this on the stick turns the game camera, as on the giant screen:
+  steadily with *Smooth turning*, in steps without it.
 - **Counters** (on by default): the coin, Star Bit, lives and star
   counters and the health meter in the diorama. On, they come up when
   Mario stands still and go when he moves, as on a TV. Off, the diorama
@@ -292,12 +292,20 @@ it (`GameScene.cpp`), so a scene the words miss counts as *Other scenes*.
   second at the stop), with no blink. The edges of the view darken while it
   turns (*Comfort vignette*). The stick's up and down tilt the view round Mario
   (see the controls table). The left controller's D-pad left and right turn
-  it at a steady 60 degrees a second. Off, each push turns it 45 degrees
-  behind a short blink, and up and down are the D-pad's. It does not change
-  the giant screen.
+  it at a steady 60 degrees a second. Off, each push turns it a step
+  (*Snap turn angle*) behind a short blink, and up and down are the D-pad's.
+  On the giant screen (and wherever the game camera is turned rather than
+  the diorama: a screen the diorama gives way to, *Turn with the camera*)
+  the stick turns the game camera round Mario steadily where the level lets
+  it turn at all: smoothly in open areas, and where the camera only has set
+  angles (round towers, some bosses), a step each time the stick has turned
+  as far. The D-pad's left and right still turn pages and menus there, and
+  held they turn the camera steadily too. Off, the stick's flicks and the
+  D-pad turn the game camera in steps, as before.
 - **Turn speed** (120° a second by default, 30 to 240) and **Tilt speed**
   (60°, 15 to 120): the top speed of the stick's turn and tilt with
-  *Smooth turning*, at full deflection.
+  *Smooth turning*, at full deflection. The turn speed is also the game
+  camera's on the giant screen.
 - **Star Bit speed** (3.00 x by default, 1.00 to 5.00 in steps of 0.25;
   `star_bit_speed`): how fast a Star Bit shot with the right trigger flies.
   1.00 is the game's own speed and 2.00 twice as fast: the shot takes half
@@ -335,6 +343,9 @@ it (`GameScene.cpp`), so a scene the words miss counts as *Other scenes*.
 - **Turn smoothing**: how gently the world turns with his gravity (Smooth),
   and the game camera's facing in a transit: 0.35 s by default (dimmed
   unless *Planet turns* is Smooth).
+- **Snap turn angle** (45° by default, 15 to 90 in steps of 15;
+  `snap_turn_angle`): the step of a flick of the right stick in the diorama
+  while *Smooth turning* is off. Dimmed while it is on.
 - **Comfort vignette** (on by default): the edges of the view darken a
   little at once whenever the view moves smoothly, and more the faster it
   moves: the right stick's turn and tilt, the left grip and D-pad's height
@@ -565,9 +576,12 @@ cutscene_mario = 1
 cutscene_other = 1
 cutscene_camera = 1
 # 1: the right stick turns the diorama smoothly, in proportion to its
-# deflection (up to 120 degrees a second, no blink); 0: in 45 degree steps
-# behind a short blink.
+# deflection (up to 120 degrees a second, no blink), and on the giant
+# screen the game camera, where the level lets it turn; 0: the diorama in
+# snap_turn_angle steps (10 to 90 degrees) behind a short blink, the game
+# camera in its own steps.
 smooth_turn = 1
+snap_turn_angle = 45
 # Top speed of the stick's turn and tilt with smooth_turn, degrees a second
 turn_speed = 120
 tilt_speed = 60

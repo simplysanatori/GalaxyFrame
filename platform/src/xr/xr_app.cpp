@@ -1012,7 +1012,8 @@ void updateInput(App& a, XrTime time) {
     // With smooth turning (smooth_turn) the stick turns and tilts the diorama
     // in proportion to its deflection instead (vr::smoothTurn), and is no
     // D-pad there (up and down stay the D-pad on a menu's list); first person
-    // is then the Frame's D-pad up.
+    // is then the Frame's D-pad up.  Off the diorama it turns the game
+    // camera smoothly (vr::cameraTurn).
     XrVector2f look = getVec2(a, a.lookAction, a.handPath[hm]);
     // PETARI_VRSTICK="t0-t1:x,y;...": the view stick held at x, y from t0 to t1
     // s after boot (a test of the real frame loop against the mock runtime).
@@ -1044,6 +1045,7 @@ void updateInput(App& a, XrTime time) {
     if (smooth && a.dpad != W_UP && a.dpad != W_DOWN) turnX = look.x;
     if (tilt) tiltY = look.y;
     float adjX = 0.0f, adjY = 0.0f;
+    float padTurnX = 0.0f;  // the Frame's D-pad left or right held (not with the grip): the game camera's smooth turn
     // The Steam Frame's D-pad: the Wii Remote's, left and right turning the
     // diorama like the right stick.  Bumpers: left centres the camera (C),
     // right spins (below).
@@ -1071,9 +1073,19 @@ void updateInput(App& a, XrTime time) {
         }
         // Held, left and right turn at a steady 0.7 of the stick's deflection (about 60 degrees a second).
         if (smooth && a.padDpadTurned && !a.padDpadSwallowed && !gripMod && turnX == 0.0f) turnX = held == W_LEFT ? -0.7f : held == W_RIGHT ? 0.7f : 0.0f;
+        if (!gripMod) padTurnX = held == W_LEFT ? -0.7f : held == W_RIGHT ? 0.7f : 0.0f;
         if (getBool(a, a.bumperAction, a.handPath[ho])) pad.buttons |= W_C;
     }
     if (smooth) vr::smoothTurn(turnX, tiltY);
+    // Elsewhere smooth_turn turns the game camera with the stick (the giant
+    // screen, a screen the diorama gives way to, turn_with_camera).  The
+    // stick's flicks still reach the game as the D-pad, for pages and menus,
+    // but its camera no longer takes them then (CameraLocalUtil.cpp), so the
+    // Frame's D-pad left and right, held, turn it too, at 0.7 of the stick's
+    // deflection, as they turn the diorama.
+    float camX = !smooth && a.dpad != W_UP && a.dpad != W_DOWN ? look.x : 0.0f, camY = look.y;
+    if (fabsf(camX) < 0.15f && padTurnX != 0.0f) camX = padTurnX, camY = 0.0f;
+    vr::cameraTurn(camX, camY);
     vr::dioramaAdjust(adjX, adjY);
 
     // Spin: B or Y (X, Y or the bumper on the Steam Frame's controllers), or

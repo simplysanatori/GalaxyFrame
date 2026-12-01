@@ -188,6 +188,7 @@ std::atomic<int64_t> sAdjustAt{0};
 std::atomic<int64_t> sStickTurnAt{0};
 float sTurnSpeed = 120.0f;    // top speed of the stick's turn, degrees a second (turn_speed)
 float sTiltSpeed = 60.0f;     // top speed of the stick's tilt, degrees a second (tilt_speed)
+float sSnapTurnAngle = 45.0f; // a snap turn's step, degrees, while smooth_turn is off (snap_turn_angle)
 bool sLeftHanded = false;     // the left controller points and the right hand's controls swap (left_handed)
 // How far the view is pitched up, degrees, on the giant screen and in the
 // diorama (screen_tilt, diorama_tilt; xr_app.cpp tilts the app's space).
@@ -742,6 +743,7 @@ vr::Setting sSettings[] = {
     {"star_bit_speed", 1.0f, 5.0f, 0.0f, NUMBER(sStarBitSpeed)},
     {"smooth_turn", 0.0f, 1.0f, 0.0f, FLAG(sSmoothTurn)},
     {"turn_speed", 20.0f, 360.0f, 0.0f, NUMBER(sTurnSpeed)},
+    {"snap_turn_angle", 10.0f, 90.0f, 0.0f, NUMBER(sSnapTurnAngle)},
     {"tilt_speed", 10.0f, 180.0f, 0.0f, NUMBER(sTiltSpeed)},
     {"left_handed", 0.0f, 1.0f, 0.0f, FLAG(sLeftHanded)},
     {"invert_camera", 0.0f, 1.0f, 0.0f, [] { return sInvertCamera ? 1.0f : 0.0f; },
@@ -922,7 +924,7 @@ bool haptics() { return sHaptics; }
 bool superResolution() { return sSuperRes; }
 bool snapTurn(int dir) {
     if (!sVrMode || !sRig.valid || sRigParams.turnWithCamera || dir == 0) return false;
-    sRig.pendingTurn += (dir > 0 ? 1.0f : -1.0f) * 0.78539816f;
+    sRig.pendingTurn += (dir > 0 ? 1.0f : -1.0f) * sSnapTurnAngle * 0.017453293f;
     port_log("vr: snap turn %s", dir > 0 ? "right" : "left");
     return true;
 }
@@ -943,6 +945,16 @@ void smoothTurn(float x, float y) {
     sStickTurn.store(stickCurve(x) * sTurnSpeed * kRad * (sInvertCamera ? -1.0f : 1.0f));
     sStickTilt.store(stickCurve(y) * sTiltSpeed * kRad);
     sStickTurnAt.store(port_host_time_ns());
+}
+void cameraTurn(float x, float y) {
+    // Off the diorama's own turning (the giant screen, a screen the diorama
+    // gives way to, turn_with_camera), smooth_turn turns the game camera
+    // round Mario (CameraFollow, CameraParallel, CameraTower; the game's
+    // side applies invert_camera), on the same curve and top speed as the
+    // diorama's turn.  Not while the stick is pushed mostly up or down.
+    bool on = sSmoothTurn && !smoothTurning();
+    float push = on && fabsf(x) >= fabsf(y) * 0.75f ? stickCurve(x) : 0.0f;
+    port_input_set_camera_turn(push, on ? sTurnSpeed * 0.017453293f : 0.0f);
 }
 void resetTilt() {
     if (dioramaShown() && !(gpu::renderer().camera().flags & PORT_GX_CAMERA_POINTER_UI)) sTiltReset.store(true);
