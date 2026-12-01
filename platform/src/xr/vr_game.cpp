@@ -1787,7 +1787,26 @@ Extent renderEye(int eye, const FrameInfo& frame, const gpu::EfbTarget& dst, int
             }
         }
         auto lin = [](unsigned int c) { float f = c / 255.0f; return f * f; };  // near enough for black / white
-        comp.wipe[0] = wipeClosed;
+        // The ring opens to 1.6 eye heights round its centre, which clears
+        // the view only while the centre (Mario) is on it.  Turning the head
+        // away from Mario puts him far off the view's side, and a ring left
+        // open on the screen (as in the Comet Observatory) blacked out all
+        // but a curved patch of the view.  Fully open, a wipe draws nothing;
+        // part closed, the ring's full size reaches the view's farthest
+        // corner from its centre.  Both renderers' composites take this.
+        float wipeShader = wipeClosed;
+        if (wipeClosed <= 0.0f) {
+            wipeKind = 0;
+        } else if (wipeKind != 0) {
+            float aspect = (float)used.width / (float)used.height, reach = 1.6f;
+            for (float x : {0.0f, 1.0f}) {
+                for (float y : {0.0f, 1.0f}) {
+                    reach = fmaxf(reach, hypotf((x - cx) * aspect, y - cy) + 0.02f);
+                }
+            }
+            wipeShader = 1.0f - (1.0f - wipeClosed) * reach / 1.6f;  // the shader's radius: (1 - closed) * 1.6
+        }
+        comp.wipe[0] = wipeShader;
         comp.wipe[1] = wipeKind == 0 ? 0.0f : 1.0f;
         comp.wipe[2] = cx;
         comp.wipe[3] = cy;
