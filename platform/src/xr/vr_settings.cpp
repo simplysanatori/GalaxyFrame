@@ -170,6 +170,14 @@ void skipText(float value, char* out, size_t size) {
 
 void percentText(float value, char* out, size_t size) { snprintf(out, size, "%.0f %%", value * 100.0f); }
 
+void marginText(float value, char* out, size_t size) {
+    if (value < 0.005f) {
+        snprintf(out, size, "Off");
+    } else {
+        snprintf(out, size, "+%.0f%%", value * 100.0f);
+    }
+}
+
 void tiltText(float value, char* out, size_t size) {
     if (fabsf(value) < 0.5f) {
         snprintf(out, size, "Off");
@@ -279,6 +287,7 @@ constexpr Item kDisplayItems[] = {
 #ifndef __ANDROID__
     {"in_between_frames", "In-between frames", "Mario drawn moving between game frames", kSwitch, 0, 0, 0, nullptr, giantOff},
     {"black_frames", "Black frame insertion", "Less doubling on everything; may flicker", kSwitch, 0, 0, 0, nullptr, giantOff},
+    {"view_margin", "Wider view", "Diorama: no black edge on head turns", kStepper, 0.0f, 0.2f, 0.05f, nullptr, nullptr, nullptr, nullptr, marginText},
 #endif
 #ifdef __ANDROID__
     {"refresh_rate", "Refresh rate", "120 fits the game's 60 frames a second", kStepper, 0, 0, 0, "%.0f Hz", nullptr, nullptr, refreshOptions},

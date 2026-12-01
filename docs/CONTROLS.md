@@ -412,6 +412,14 @@ it (`GameScene.cpp`), so a scene the words miss counts as *Other scenes*.
   brightened 1.5 times to make up for the black refreshes
   (`black_frame_boost` in `petari_vr.ini`, 1.0 to 2.0); bright colours ease
   into white instead of clipping.
+- **Wider view** (Steam Frame, off by default, up to +20% in steps of 5;
+  `view_margin`) draws the diorama a little wider than the display shows.
+  The headset turns each picture to where your head is by the time it is
+  shown: while the eyes are drawn on every refresh that edge stays out of
+  sight, but when the GPU falls back to every second refresh, a quick turn
+  of the head can bring the picture's edge into view as a black band on the
+  side you turn to. With a wider view there is picture there instead. It
+  costs as much resolution as it adds view (the same pixels cover more).
 - **Language**: the language of the game's texts, among those your disc
   has: English, French, German, Spanish and Italian on the European disc,
   English, French and Spanish on the American one. English by default. The
@@ -487,6 +495,11 @@ language = english
 # GPU has time to spare and drops (down to min_resolution) as soon as
 # frames are missed. Lower it to save battery.
 resolution = 1.6
+# How much wider than the display the diorama is drawn (0 to 0.3; "Wider
+# view" on the VR settings panel): 0.1 gives a tenth more picture past
+# every edge, so a quick turn of the head shows picture there instead of a
+# black band, for a tenth less resolution. 0 is the default.
+view_margin = 0
 # The lowest render resolution (0.5 to 1.25; also on the VR settings panel).
 # The giant screen's picture goes down to three quarters of it (0.6 of its
 # full 2048x1152) while the GPU cannot keep up.
