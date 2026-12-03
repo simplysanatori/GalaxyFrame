@@ -18,7 +18,7 @@ You need your own Super Mario Galaxy disc. No game data is in this repository or
 
 ## Known issues
 
-Version 1.2.0 is the current release. It has been played on one Steam Frame (SteamOS 0.5.9, SteamVR 2.19) with the US disc.
+Version 1.3.0 is the current release. It has been played on one Steam Frame (SteamOS 0.5.11, SteamVR 2.19) with the US disc.
 
 - Mario and the world move at the game's 60 frames a second. On the 120 Hz display an object your eye follows can look doubled along its movement. Head movement is not affected.
 - A new area still hitches briefly while its textures upload. Compiling the shaders ahead of play (Install, step 5 in the README) removes the shader part of it.
@@ -65,11 +65,11 @@ The game sees a Wii Remote with a Nunchuk. The Frame controllers are mapped onto
 | Left bumper | C | Put the game camera behind Mario |
 | **Menu** or **View** | Plus, Minus | Pause menu, with the VR settings panel beside it |
 | D-pad | D-pad | The Wii D-pad. In the diorama, left and right turn the view round Mario |
-| Right stick left / right | D-pad left / right | In the diorama, turn the view round Mario, faster the further you push. On the giant screen, turn the game camera where the level allows it |
+| Right stick left / right | D-pad left / right | In the diorama, turn the view round Mario, faster the further you push. On the giant screen, turn the game camera round Mario where the level allows it, steadily with *Smooth turning* on, in steps with it off |
 | Right controller aim | Pointer | Collect Star Bits, grab Pull Stars, point at menus and the settings panel |
 | Right controller tilt | Remote tilt | Steer the Star Ball and the Ray |
 
-With *Smooth turning* off, the stick turns the diorama 45 degrees at a time behind a short blink, as the D-pad does.
+With *Smooth turning* off, the stick turns the diorama a step at a time behind a short blink, as the D-pad does: 45 degrees by default, set by *Snap turn angle* on the Controls tab.
 
 Shake to spin: flick a controller as you would a Wii Remote. *Shake to spin* on the Controls tab turns it off, and *Shake strength* sets how hard the flick must be. Shakes are ignored while the pause menu or the settings panel is open.
 

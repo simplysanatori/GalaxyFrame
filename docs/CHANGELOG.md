@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.3.0 (December 2026)
+
+Cannons in the diorama, smooth turning on the giant screen, and ports from GalaxyQuest 0.1.9 to 0.1.12.
+
+### Diorama view changes
+
+- Cannons (Bowser Jr.'s Airship Armada and the others): once Mario is inside, the cannon's own view shows on the screen. Point at the screen to move the sight, A fires, the right trigger climbs back out. The flight after the shot stays in the diorama, like a Launch Star flight.
+- *View tilt* on the Diorama and Screen tabs (off by default, −20 to 90 degrees) lifts the whole scene round your head. About 30 degrees brings Mario straight ahead, so you don't look down the whole time; more is for playing reclined.
+- *Wider view* on the Display tab (off by default, up to +20 %) draws past the edges of the view, at the cost of as much resolution. A quick head turn then shows less of a black band when the game falls back to every second refresh.
+- With the giant screen off, *Stereoscopic 3D* now also covers the screen the diorama gives way to: cutscenes set to the screen and the cannon's view are in 3D.
+
+### Controls
+
+- *Smooth turning* now also turns the game camera on the giant screen. The right stick turns it steadily round Mario where the level lets the camera turn, and in steps on fixed cameras. D-pad left and right turn pages; held, they turn the camera too. With *Smooth turning* off it turns in steps.
+- *Snap turn angle* (Controls tab, 15 to 90 degrees, 45 by default) sets the diorama's step with *Smooth turning* off.
+- *Star Bit speed* is a stepper now (1x to 5x).
+- In 2D sections and at Tarantox, the stick and the pointer follow the diorama. Left and right no longer swap when gravity flips the view or you turn the diorama round, and Tarantox's web and sling pods pull where you point from any side.
+
+### Fixed
+
+- In the Comet Observatory, looking away from Mario no longer turns the view black behind a curved edge.
+
+### From GalaxyQuest 0.1.9 to 0.1.12
+
+Ported from [GalaxyQuest](https://github.com/bigmak94/GalaxyQuest) by bigmak94, and adapted to the diorama flights and the Vulkan renderer:
+
+- The cannon view ([#17](https://github.com/bigmak94/GalaxyQuest/issues/17), 0.1.11). Upstream keeps the flight on the screen; here it stays in the diorama.
+- View tilt ([#2](https://github.com/bigmak94/GalaxyQuest/issues/2), 0.1.9).
+- Wider view (0.1.10).
+- 3D on the screen the diorama gives way to ([#11](https://github.com/bigmak94/GalaxyQuest/issues/11), 0.1.10).
+- The stick and the pointer in 2D sections and at Tarantox ([#13](https://github.com/bigmak94/GalaxyQuest/issues/13), 0.1.10).
+- The map board fix by Niall-x ([#10](https://github.com/bigmak94/GalaxyQuest/issues/10), 0.1.10), with a Vulkan side of its own here.
+- The black view in the Observatory ([#16](https://github.com/bigmak94/GalaxyQuest/issues/16), 0.1.12).
+- Smooth turning of the game camera and the snap turn angle ([#19](https://github.com/bigmak94/GalaxyQuest/issues/19), 0.1.12).
+
 ## 1.2.0 (November 2026)
 
 Smoother motion, the diorama through Launch Star flights, and the clean-up promised in #1.
